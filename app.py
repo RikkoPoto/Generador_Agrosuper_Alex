@@ -4,6 +4,7 @@ import streamlit as st
 
 from core.pdf_extractor import TecnoandinaPDFExtractor
 from core.ppt_generator import ExecutivePPTGenerator
+from core.comparative_pdf_extractor import ComparativeGroupPDFExtractor
 
 # Configuración de página con branding Agrosuper
 st.set_page_config(
@@ -181,3 +182,17 @@ if st.button("⚡ GENERAR PRESENTACIÓN EJECUTIVA (.PPTX)", use_container_width=
             mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
             use_container_width=True
         )
+
+        uploaded_comparativo_pdf = st.file_uploader(
+            "PDF comparativo entre grupos (opcional, ej. G5 vs G8)",
+            type=["pdf"],
+            key="pdf_comparativo"
+        )
+        datos_comparativo = None
+        if uploaded_comparativo_pdf is not None:
+            comp_temp_path = os.path.join(temp_dir, "comparativo_grupos.pdf")
+            with open(comp_temp_path, "wb") as f:
+                f.write(uploaded_comparativo_pdf.getbuffer())
+            datos_comparativo = ComparativeGroupPDFExtractor(comp_temp_path).extraer_datos()
+
+        generador.generar_presentacion_completa(datos_pdf, datos_usuario, datos_comparativo)

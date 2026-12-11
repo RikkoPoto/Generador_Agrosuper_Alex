@@ -719,3 +719,69 @@ class ExecutivePPTGenerator:
             p_emp.text = "Sin fotografías adjuntas para esta semana"
             p_emp.alignment = PP_ALIGN.CENTER
             p_emp.font.color.rgb = TEXTO_GRIS
+
+
+    def _slide_7_comparativa_grupos(self, datos_comp: dict):
+        if not datos_comp:
+            return
+
+        slide = self.prs.slides.add_slide(self.blank_layout)
+        self._aplicar_encabezado(
+            slide,
+            "6. Comparativa Térmica Entre Grupos (Perfil Horario)",
+            f"{datos_comp.get('titulo', 'Grupo 5 vs Grupo 8')} | Periodo: {datos_comp.get('periodo', '')}"
+        )
+
+        # Izquierda: Gráfico "Perfil por hora del día" en el mismo lazo de tiempo
+        card_graf = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.5), Inches(1.38), Inches(7.35), Inches(5.55))
+        card_graf.fill.solid()
+        card_graf.fill.fore_color.rgb = BLANCO
+        card_graf.line.color.rgb = BORDE_SUAVE
+
+        img_perfil = datos_comp.get("imagen_perfil_horario", "")
+        if img_perfil and os.path.exists(img_perfil):
+            self._insertar_imagen_encuadrada(slide, img_perfil, Inches(0.65), Inches(1.52), Inches(7.05), Inches(5.25))
+
+        # Derecha: Métricas comparativas y hallazgos clave
+        card_info = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(8.05), Inches(1.38), Inches(4.78), Inches(5.55))
+        card_info.fill.solid()
+        card_info.fill.fore_color.rgb = GAMMA_CAJA_SUAVE if self.estilo == "gamma" else BLANCO
+        card_info.line.color.rgb = self.color_primario
+        card_info.line.width = Pt(1.5)
+
+        tb = slide.shapes.add_textbox(Inches(8.25), Inches(1.55), Inches(4.38), Inches(5.2))
+        tf = tb.text_frame
+        tf.word_wrap = True
+
+        p0 = tf.paragraphs[0]
+        p0.text = "COMPARATIVA G5 VS G8 (MISMO PERIODO)"
+        p0.font.size = Pt(13)
+        p0.font.bold = True
+        p0.font.color.rgb = self.color_primario
+
+        metricas = [
+            f"• Disponibilidad InfluxDB: G5 {datos_comp['g5_disp']} vs G8 {datos_comp['g8_disp']}",
+            f"• Fuera de Rango: G5 {datos_comp['g5_fuera_rango']} vs G8 {datos_comp['g8_fuera_rango']}",
+            f"• T° Interior Media: G5 {datos_comp['g5_temp_int']} vs G8 {datos_comp['g8_temp_int']}"
+        ]
+        for m in metricas:
+            pm = tf.add_paragraph()
+            pm.space_before = Pt(5)
+            pm.text = m
+            pm.font.size = Pt(10.5)
+            pm.font.bold = True
+            pm.font.color.rgb = TEXTO_OSCURO
+
+        for h in datos_comp.get("hallazgos", []):
+            ph = tf.add_paragraph()
+            ph.space_before = Pt(7)
+            ph.text = f"• {h}"
+            ph.font.size = Pt(10)
+            ph.font.color.rgb = TEXTO_OSCURO
+
+        p_conc = tf.add_paragraph()
+        p_conc.space_before = Pt(8)
+        p_conc.text = f"Conclusión: {datos_comp.get('conclusion', '')}"
+        p_conc.font.size = Pt(10.5)
+        p_conc.font.bold = True
+        p_conc.font.color.rgb = self.color_primario
