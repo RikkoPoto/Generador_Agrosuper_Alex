@@ -64,7 +64,7 @@ class ExecutivePPTGenerator:
                 return ruta_exe
         return os.path.join(os.path.abspath("."), rel_path)
 
-    def generar_presentacion_completa(self, datos_pdf: dict, datos_usuario: dict):
+    def generar_presentacion_completa(self, datos_pdf: dict, datos_usuario: dict, datos_comparativo: dict = None):
         with tempfile.TemporaryDirectory() as chart_dir:
             ruta_graf_comp = os.path.join(chart_dir, "chart_comp_nuevo.png")
             ruta_graf_sem = os.path.join(chart_dir, "chart_semaforo_nuevo.png")
@@ -83,11 +83,10 @@ class ExecutivePPTGenerator:
             self._slide_5_gestion_y_reuniones(datos_usuario)
             self._slide_6_emergencias_y_fotos(datos_usuario)
 
-            self.prs.save(self.output_path)
+            if datos_comparativo:
+                self._slide_7_comparativa_grupos(datos_comparativo)
 
-        for temp_file in [ruta_graf_comp, ruta_graf_sem]:
-            if os.path.exists(temp_file):
-                os.remove(temp_file)
+            self.prs.save(self.output_path)
 
     # =========================================================================
     # UTILIDADES DE DISEÑO ADAPTABLES (AGROSUPER vs GAMMA)
