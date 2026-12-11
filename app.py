@@ -183,7 +183,7 @@ if st.button("⚡ GENERAR PRESENTACIÓN EJECUTIVA (.PPTX)", use_container_width=
             use_container_width=True
         )
 
-        uploaded_comparativo_pdf = st.file_uploader(
+        uploaded_comparativo_pdf = st.sidebar.file_uploader(
             "PDF comparativo entre grupos (opcional, ej. G5 vs G8)",
             type=["pdf"],
             key="pdf_comparativo"
