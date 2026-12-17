@@ -86,7 +86,7 @@ class ExecutivePPTGenerator:
             if datos_comparativo:
                 self._slide_7_comparativa_grupos(datos_comparativo)
 
-            self.prs.save(self.output_path)
+            self.prs.save(self.output_path)     
 
     # =========================================================================
     # UTILIDADES DE DISEÑO ADAPTABLES (AGROSUPER vs GAMMA)
